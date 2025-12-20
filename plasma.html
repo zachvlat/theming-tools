@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KDE Plasma Desktop Designer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f0f23 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #a23acf, #dbbaf2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            color: #888;
+            font-size: 1.1rem;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: 70vh;
+        }
+        .sidebar {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .design-area {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            border: 2px dashed rgba(162, 58, 207, 0.3);
+        }
+        .desktop-preview {
+            width: 100%;
+            height: 100%;
+            background: #260039;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        .panel {
+            background: linear-gradient(180deg, #3e1354 0%, #340749 100%);
+            border: 1px solid #673f77;
+            position: absolute;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            gap: 4px;
+            font-size: 12px;
+            cursor: move;
+            transition: all 0.3s ease;
+        }
+        .panel:hover {
+            border-color: #a23acf;
+            box-shadow: 0 0 10px rgba(162, 58, 207, 0.3);
+        }
+        .panel.top {
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+        }
+        .panel.bottom {
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+        }
+        .panel.left {
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            flex-direction: column;
+        }
+        .panel.right {
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 40px;
+            flex-direction: column;
+        }
+        .applet {
+            background: rgba(162, 58, 207, 0.3);
+            border: 1px solid #a23acf;
+            border-radius: 4px;
+            padding: 4px 8px;
+            color: #ffe6ff;
+            font-size: 10px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .applet:hover {
+            background: rgba(162, 58, 207, 0.5);
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #dbbaf2;
+            font-weight: 600;
+        }
+        .panel-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: linear-gradient(45deg, #3e1354, #4d1b68);
+            color: #ffe6ff;
+            border: 1px solid #673f77;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        .btn:hover {
+            background: linear-gradient(45deg, #4d1b68, #5c2580);
+            border-color: #a23acf;
+            transform: translateY(-2px);
+        }
+        .btn.active {
+            background: linear-gradient(45deg, #a23acf, #b44dd0);
+            border-color: #dbbaf2;
+        }
+        .applet-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .applet-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: grab;
+            transition: all 0.3s ease;
+        }
+        .applet-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #a23acf;
+        }
+        .applet-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        .export-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #673f77;
+        }
+        .export-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #772f98, #8c3eb0);
+            margin-bottom: 10px;
+        }
+        .export-btn:hover {
+            background: linear-gradient(45deg, #8c3eb0, #a23acf);
+        }
+        .import-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #2d5a2d, #3d7a3d);
+        }
+        .import-btn:hover {
+            background: linear-gradient(45deg, #3d7a7d, #4d9a4d);
+        }
+        .config-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #260039;
+            border: 2px solid #673f77;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .close-modal {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #dbbaf2;
+        }
+        .close-modal:hover {
+            color: #ffe6ff;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #dbbaf2;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            background: #340749;
+            border: 1px solid #673f77;
+            border-radius: 4px;
+            color: #ffe6ff;
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .design-area {
+                order: 1;
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KDE Plasma Desktop Designer</h1>
+            <p class="subtitle">Design your Plasma desktop layout and export configuration files</p>
+        </header>
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="section">
+                    <h3 class="section-title">Add Panel</h3>
+                    <div class="panel-buttons">
+                        <button class="btn" onclick="addPanel('top')">Top Panel</button>
+                        <button class="btn" onclick="addPanel('bottom')">Bottom Panel</button>
+                        <button class="btn" onclick="addPanel('left')">Left Panel</button>
+                        <button class="btn" onclick="addPanel('right')">Right Panel</button>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3 class="section-title">Available Applets</h3>
+                    <div class="applet-list">
+                        <div class="applet-item" draggable="true" data-applet="kickoff">🚀 Kickoff Launcher</div>
+                        <div class="applet-item" draggable="true" data-applet="digitalclock">🕐 Digital Clock</div>
+                        <div class="applet-item" draggable="true" data-applet="icontasks">📱 Icon Tasks</div>
+                        <div class="applet-item" draggable="true" data-applet="systemtray">🔧 System Tray</div>
+                        <div class="applet-item" draggable="true" data-applet="pager">📄 Desktop Pager</div>
+                        <div class="applet-item" draggable="true" data-applet="showdesktop">🖥️ Show Desktop</div>
+                        <div class="applet-item" draggable="true" data-applet="locklogout">🔒 Lock/Logout</div>
+                        <div class="applet-item" draggable="true" data-applet="spacer">↔️ Spacer</div>
+                        <div class="applet-item" draggable="true" data-applet="separator">| Separator</div>
+                        <div class="applet-item" draggable="true" data-applet="weather">🌤️ Weather</div>
+                        <div class="applet-item" draggable="true" data-applet="network">🌐 Network</div>
+                        <div class="applet-item" draggable="true" data-applet="volume">🔊 Volume</div>
+                        <div class="applet-item" draggable="true" data-applet="battery">🔋 Battery</div>
+                    </div>
+                </div>
+                <div class="export-section">
+                    <h3 class="section-title">Export/Import</h3>
+                    <button class="btn export-btn" onclick="exportConfig()">📥 Export Configuration</button>
+                    <button class="btn import-btn" onclick="importConfig()">📤 Import Configuration</button>
+                </div>
+            </div>
+            <div class="design-area">
+                <div class="desktop-preview" id="desktop">
+                    <!-- Panels will be added here dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="config-modal" id="configModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2>Panel Configuration</h2>
+            <div class="form-group">
+                <label for="panelHeight">Height:</label>
+                <input type="number" id="panelHeight" value="40" min="20" max="100">
+            </div>
+            <div class="form-group">
+                <label for="panelAlignment">Alignment:</label>
+                <select id="panelAlignment">
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="panelVisibility">Visibility:</label>
+                <select id="panelVisibility">
+                    <option value="always">Always Visible</option>
+                    <option value="autohide">Auto Hide</option>
+                    <option value="windows">Windows Can Cover</option>
+                </select>
+            </div>
+            <button class="btn" onclick="savePanelConfig()">Save Configuration</button>
+        </div>
+    </div>
+    <script>
+        let panels = [];
+        let currentPanelId = 0;
+        let selectedPanel = null;
+        // Initialize drag and drop
+        document.addEventListener('DOMContentLoaded', function() {
+            initDragAndDrop();
+        });
+        function initDragAndDrop() {
+            const applets = document.querySelectorAll('.applet-item');
+            const desktop = document.getElementById('desktop');
+            applets.forEach(applet => {
+                applet.addEventListener('dragstart', handleDragStart);
+                applet.addEventListener('dragend', handleDragEnd);
+            });
+            desktop.addEventListener('dragover', handleDragOver);
+            desktop.addEventListener('drop', handleDrop);
+        }
+        function handleDragStart(e) {
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('applet', e.target.dataset.applet);
+        }
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+        }
+        function handleDrop(e) {
+            e.preventDefault();
+            const appletType = e.dataTransfer.getData('applet');
+            const panel = e.target.closest('.panel');
+
+            if (panel) {
+                addAppletToPanel(panel, appletType);
+            }
+        }
+        function addPanel(position) {
+            const desktop = document.getElementById('desktop');
+            const panelId = currentPanelId++;
+
+            const panel = document.createElement('div');
+            panel.className = `panel ${position}`;
+            panel.dataset.panelId = panelId;
+
+            const panelConfig = {
+                id: panelId,
+                position: position,
+                applets: [],
+                height: 40,
+                alignment: 'left',
+                visibility: 'always'
+            };
+
+            panels.push(panelConfig);
+
+            panel.addEventListener('click', function(e) {
+                if (e.target === panel) {
+                    selectPanel(panelId);
+                }
+            });
+
+            desktop.appendChild(panel);
+        }
+        function addAppletToPanel(panel, appletType) {
+            const applet = document.createElement('div');
+            applet.className = 'applet';
+            applet.dataset.appletType = appletType;
+
+            const appletNames = {
+                'kickoff': '🚀',
+                'digitalclock': '🕐',
+                'icontasks': '📱',
+                'systemtray': '🔧',
+                'pager': '📄',
+                'showdesktop': '🖥️',
+                'locklogout': '🔒',
+                'spacer': '↔️',
+                'separator': '|',
+                'weather': '🌤️',
+                'network': '🌐',
+                'volume': '🔊',
+                'battery': '🔋'
+            };
+
+            applet.textContent = appletNames[appletType] || appletType;
+
+            applet.addEventListener('dblclick', function() {
+                applet.remove();
+                updatePanelConfig(panel.dataset.panelId);
+            });
+
+            panel.appendChild(applet);
+            updatePanelConfig(panel.dataset.panelId);
+        }
+        function updatePanelConfig(panelId) {
+            const panel = document.querySelector(`[data-panel-id="${panelId}"]`);
+            const panelConfig = panels.find(p => p.id == panelId);
+
+            if (panel && panelConfig) {
+                const applets = panel.querySelectorAll('.applet');
+                panelConfig.applets = Array.from(applets).map(a => a.dataset.appletType);
+            }
+        }
+        function selectPanel(panelId) {
+            selectedPanel = panels.find(p => p.id == panelId);
+            if (selectedPanel) {
+                document.getElementById('panelHeight').value = selectedPanel.height;
+                document.getElementById('panelAlignment').value = selectedPanel.alignment;
+                document.getElementById('panelVisibility').value = selectedPanel.visibility;
+                document.getElementById('configModal').style.display = 'flex';
+            }
+        }
+        function closeModal() {
+            document.getElementById('configModal').style.display = 'none';
+        }
+        function savePanelConfig() {
+            if (selectedPanel) {
+                selectedPanel.height = document.getElementById('panelHeight').value;
+                selectedPanel.alignment = document.getElementById('panelAlignment').value;
+                selectedPanel.visibility = document.getElementById('panelVisibility').value;
+
+                const panel = document.querySelector(`[data-panel-id="${selectedPanel.id}"]`);
+                if (panel) {
+                    panel.style.height = selectedPanel.height + 'px';
+                    panel.style.justifyContent = selectedPanel.alignment;
+                }
+
+                closeModal();
+            }
+        }
+        function generatePlasmaConfig() {
+            let config = '';
+            let containmentId = 1;
+
+            panels.forEach((panel, index) => {
+                const panelNumber = containmentId + index;
+                config += generateContainmentConfig(panelNumber, panel);
+            });
+
+            return config;
+        }
+        function generateContainmentConfig(id, panel) {
+            // Map panel positions to Plasma configuration values
+            const positionConfig = {
+                'top': { location: 1, formfactor: 0 },
+                'bottom': { location: 3, formfactor: 0 },
+                'left': { location: 0, formfactor: 1 },
+                'right': { location: 2, formfactor: 1 }
+            };
+            
+            const config = positionConfig[panel.position] || positionConfig['bottom'];
+            
+            let configText = `
+[Containments][${id}]
+activityId=
+formfactor=${config.formfactor}
+immutability=1
+lastScreen=0
+location=${config.location}
+plugin=org.kde.panel
+wallpaperplugin=org.kde.image
+[Containments][${id}][General]
+AppletOrder=`;
+            const appletIds = panel.applets.map((applet, index) => {
+                const appId = 100 + id * 10 + index;
+                configText += generateAppletConfig(appId, applet, id);
+                return appId;
+            });
+            configText += appletIds.join(';');
+            configText += '\n\n';
+            return configText;
+        }
+        function generateAppletConfig(id, type, parentId) {
+            const appletPlugins = {
+                'kickoff': 'org.kde.plasma.kickoff',
+                'digitalclock': 'org.kde.plasma.digitalclock',
+                'icontasks': 'org.kde.plasma.icontasks',
+                'systemtray': 'org.kde.plasma.systemtray',
+                'pager': 'org.kde.plasma.pager',
+                'showdesktop': 'org.kde.plasma.showdesktop',
+                'locklogout': 'org.kde.plasma.locklogout',
+                'spacer': 'org.kde.plasma.panelspacer',
+                'separator': 'org.kde.plasma.marginsseparator',
+                'weather': 'org.kde.plasma.weather',
+                'network': 'org.kde.plasma.networkmanagement',
+                'volume': 'org.kde.plasma.volume',
+                'battery': 'org.kde.plasma.battery'
+            };
+            const plugin = appletPlugins[type] || type;
+
+            let config = `
+[Containments][${parentId}][Applets][${id}]
+immutability=1
+plugin=${plugin}
+[Containments][${parentId}][Applets][${id}][Configuration]
+PreloadWeight=55
+`;
+            return config;
+        }
+        function exportConfig() {
+            const config = generatePlasmaConfig();
+            const blob = new Blob([config], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'plasma-org.kde.plasma.desktop-appletsrc';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        function importConfig() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.src,.txt';
+
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+                    try {
+                        parsePlasmaConfig(event.target.result);
+                    } catch (error) {
+                        alert('Error parsing configuration file: ' + error.message);
+                    }
+                };
+
+                reader.readAsText(file);
+            };
+
+            input.click();
+        }
+        function parsePlasmaConfig(configText) {
+            // Simple parser - would need more sophisticated parsing for complex configs
+            const lines = configText.split('\n');
+            let currentContainment = null;
+
+            // Clear existing panels
+            document.getElementById('desktop').innerHTML = '';
+            panels = [];
+            currentPanelId = 0;
+
+            lines.forEach(line => {
+                if (line.startsWith('[Containments][')) {
+                    const match = line.match(/\[Containments\]\[(\d+)\]/);
+                    if (match) {
+                        currentContainment = match[1];
+                    }
+                } else if (line.includes('plugin=org.kde.panel')) {
+                    addPanel('bottom'); // Default to bottom for imported panels
+                }
+            });
+
+            alert('Configuration imported successfully!');
+        }
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'e') {
+                e.preventDefault();
+                exportConfig();
+            } else if (e.ctrlKey && e.key === 'i') {
+                e.preventDefault();
+                importConfig();
+            }
+        });
+    </script>
+</body>
+</html>
