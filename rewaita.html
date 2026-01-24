@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewaita Theme Builder</title>
+    <style>
+        :root {
+            --base-hue: 120; /* Green by default */
+            --base-saturation: 50%;
+            --base-lightness: 20%;
+            
+            /* Generated colors using calc */
+            --deep-forest: hsl(var(--base-hue), calc(var(--base-saturation) * 1.2), calc(var(--base-lightness) * 0.5));
+            --moss-green: hsl(var(--base-hue), calc(var(--base-saturation) * 1.1), calc(var(--base-lightness) * 0.8));
+            --standard-forest: hsl(var(--base-hue), calc(var(--base-saturation) * 1.0), var(--base-lightness));
+            --hunter-green: hsl(var(--base-hue), calc(var(--base-saturation) * 0.9), calc(var(--base-lightness) * 1.2));
+            --pine-green: hsl(var(--base-hue), calc(var(--base-saturation) * 0.8), calc(var(--base-lightness) * 1.4));
+            --fern-green: hsl(var(--base-hue), calc(var(--base-saturation) * 1.05), calc(var(--base-lightness) * 1.1));
+            
+            --primary-accent: hsl(var(--base-hue), calc(var(--base-saturation) * 1.5), calc(var(--base-lightness) * 2.5));
+            --secondary-accent: hsl(var(--base-hue), calc(var(--base-saturation) * 1.4), calc(var(--base-lightness) * 2.2));
+            --tertiary-accent: hsl(var(--base-hue), calc(var(--base-saturation) * 1.3), calc(var(--base-lightness) * 2.8));
+            --highlight-accent: hsl(var(--base-hue), calc(var(--base-saturation) * 1.2), calc(var(--base-lightness) * 3.5));
+            
+            --text-primary: hsl(var(--base-hue), calc(var(--base-saturation) * 0.3), calc(var(--base-lightness) * 4.5));
+            --text-secondary: hsl(var(--base-hue), calc(var(--base-saturation) * 0.4), calc(var(--base-lightness) * 4.0));
+            --border-olive: hsl(var(--base-hue), calc(var(--base-saturation) * 1.1), calc(var(--base-lightness) * 1.8));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--deep-forest);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-accent), var(--tertiary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .controls {
+            background: var(--fern-green);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-olive);
+        }
+
+        .control-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--standard-forest);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            cursor: pointer;
+            border: 2px solid var(--text-primary);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary-accent);
+            cursor: pointer;
+            border: 2px solid var(--text-primary);
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .preview {
+            background: var(--moss-green);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-olive);
+            margin-bottom: 2rem;
+        }
+
+        .preview-window {
+            background: var(--deep-forest);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .preview-header {
+            background: var(--moss-green);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-olive);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .preview-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .window-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid var(--border-olive);
+        }
+
+        .window-control.close { background: var(--primary-accent); }
+        .window-control.minimize { background: var(--secondary-accent); }
+        .window-control.maximize { background: var(--tertiary-accent); }
+
+        .preview-content {
+            padding: 1.5rem;
+            background: var(--standard-forest);
+        }
+
+        .preview-sidebar {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 1rem;
+            height: 200px;
+        }
+
+        .sidebar-panel {
+            background: var(--moss-green);
+            border-radius: 6px;
+            padding: 1rem;
+            border: 1px solid var(--border-olive);
+        }
+
+        .main-panel {
+            background: var(--hunter-green);
+            border-radius: 6px;
+            padding: 1rem;
+            border: 1px solid var(--border-olive);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sample-card {
+            background: var(--fern-green);
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-olive);
+        }
+
+        .sample-button {
+            background: var(--primary-accent);
+            color: var(--deep-forest);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: fit-content;
+            transition: transform 0.2s;
+        }
+
+        .sample-button:hover {
+            transform: translateY(-1px);
+            background: var(--secondary-accent);
+        }
+
+        .output-section {
+            background: var(--fern-green);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-olive);
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .output-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .copy-button {
+            background: var(--primary-accent);
+            color: var(--deep-forest);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-button:hover {
+            background: var(--secondary-accent);
+            transform: translateY(-1px);
+        }
+
+        .css-output {
+            background: var(--deep-forest);
+            border: 1px solid var(--border-olive);
+            border-radius: 6px;
+            padding: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+            color: var(--text-primary);
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .color-swatch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .color-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            border: 2px solid var(--text-primary);
+        }
+
+        .color-name {
+            font-size: 0.8rem;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .theme-name-input {
+            background: var(--deep-forest);
+            border: 1px solid var(--border-olive);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .theme-name-input:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Rewaita Theme Builder</h1>
+            <p class="subtitle">Generate beautiful GTK themes from a single base color</p>
+        </header>
+
+        <section class="controls">
+            <div class="control-group">
+                <div class="control-item">
+                    <label for="hue-slider">Base Hue</label>
+                    <input type="range" id="hue-slider" min="0" max="360" value="120">
+                    <span class="value-display" id="hue-value">120°</span>
+                </div>
+                <div class="control-item">
+                    <label for="saturation-slider">Saturation</label>
+                    <input type="range" id="saturation-slider" min="10" max="100" value="50">
+                    <span class="value-display" id="saturation-value">50%</span>
+                </div>
+                <div class="control-item">
+                    <label for="lightness-slider">Base Lightness</label>
+                    <input type="range" id="lightness-slider" min="10" max="40" value="20">
+                    <span class="value-display" id="lightness-value">20%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="preview">
+            <h2 style="margin-bottom: 1rem; color: var(--text-primary);">Theme Preview</h2>
+            <div class="preview-window">
+                <div class="preview-header">
+                    <span class="preview-title">Sample Application</span>
+                    <div class="preview-controls">
+                        <div class="window-control close"></div>
+                        <div class="window-control minimize"></div>
+                        <div class="window-control maximize"></div>
+                    </div>
+                </div>
+                <div class="preview-content">
+                    <div class="preview-sidebar">
+                        <div class="sidebar-panel">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem;">Sidebar</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">Navigation items</div>
+                        </div>
+                        <div class="main-panel">
+                            <div class="sample-card">
+                                <div style="font-weight: 600; margin-bottom: 0.5rem;">Card Content</div>
+                                <div style="font-size: 0.85rem; color: var(--text-secondary);">This is a sample card with the theme colors applied.</div>
+                            </div>
+                            <button class="sample-button">Accent Button</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="output-section">
+            <div class="output-header">
+                <h2 class="output-title">Generated Theme</h2>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <input type="text" class="theme-name-input" id="theme-name" placeholder="Theme name..." value="Custom Theme">
+                    <button class="copy-button" onclick="copyTheme()">Copy CSS</button>
+                </div>
+            </div>
+            
+            <div class="css-output" id="css-output">
+/* Generated Theme CSS will appear here */
+            </div>
+
+            <div class="color-palette" id="color-palette">
+                <!-- Color swatches will be generated here -->
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const hueSlider = document.getElementById('hue-slider');
+        const saturationSlider = document.getElementById('saturation-slider');
+        const lightnessSlider = document.getElementById('lightness-slider');
+        const hueValue = document.getElementById('hue-value');
+        const saturationValue = document.getElementById('saturation-value');
+        const lightnessValue = document.getElementById('lightness-value');
+        const cssOutput = document.getElementById('css-output');
+        const colorPalette = document.getElementById('color-palette');
+        const themeNameInput = document.getElementById('theme-name');
+
+        // Update CSS variables when sliders change
+        function updateTheme() {
+            const hue = hueSlider.value;
+            const saturation = saturationSlider.value;
+            const lightness = lightnessSlider.value;
+
+            // Update CSS variables
+            document.documentElement.style.setProperty('--base-hue', hue);
+            document.documentElement.style.setProperty('--base-saturation', saturation + '%');
+            document.documentElement.style.setProperty('--base-lightness', lightness + '%');
+
+            // Update value displays
+            hueValue.textContent = hue + '°';
+            saturationValue.textContent = saturation + '%';
+            lightnessValue.textContent = lightness + '%';
+
+            // Generate CSS output
+            generateCSS();
+            
+            // Generate color palette
+            generateColorPalette();
+        }
+
+        // Convert HSL to Hex
+        function hslToHex(h, s, l) {
+            l /= 100;
+            const a = s * Math.min(l, 1 - l) / 100;
+            const f = n => {
+                const k = (n + h / 30) % 12;
+                const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+                return Math.round(255 * color).toString(16).padStart(2, '0');
+            };
+            return `#${f(0)}${f(8)}${f(4)}`;
+        }
+
+        // Generate computed colors
+        function getComputedColors() {
+            const hue = parseInt(hueSlider.value);
+            const saturation = parseInt(saturationSlider.value);
+            const lightness = parseInt(lightnessSlider.value);
+
+            return {
+                'window_bg_color': hslToHex(hue, saturation * 1.2, lightness * 0.5),
+                'headerbar_bg_color': hslToHex(hue, saturation * 1.1, lightness * 0.8),
+                'view_bg_color': hslToHex(hue, saturation, lightness),
+                'card_bg_color': hslToHex(hue, saturation * 1.05, lightness * 1.1),
+                'sidebar_bg_color': hslToHex(hue, saturation * 1.1, lightness * 0.8),
+                'popover_bg_color': hslToHex(hue, saturation * 0.9, lightness * 1.2),
+                'dialog_bg_color': hslToHex(hue, saturation * 0.8, lightness * 1.4),
+                'window_fg_color': hslToHex(hue, saturation * 0.3, Math.min(lightness * 4.5, 95)),
+                'headerbar_fg_color': hslToHex(hue, saturation * 0.3, Math.min(lightness * 4.5, 95)),
+                'card_fg_color': hslToHex(hue, saturation * 0.3, Math.min(lightness * 4.5, 95)),
+                'sidebar_fg_color': hslToHex(hue, saturation * 0.4, Math.min(lightness * 4.0, 90)),
+                'popover_fg_color': hslToHex(hue, saturation * 0.3, Math.min(lightness * 4.5, 95)),
+                'dialog_fg_color': hslToHex(hue, saturation * 0.3, Math.min(lightness * 4.5, 95)),
+                'sidebar_border_color': hslToHex(hue, saturation * 1.1, lightness * 1.8),
+                'green_1': hslToHex(hue, saturation * 1.5, Math.min(lightness * 2.5, 80)),
+                'accent_bg_color': hslToHex(hue, saturation * 1.5, Math.min(lightness * 2.5, 80))
+            };
+        }
+
+        // Generate CSS output
+        function generateCSS() {
+            const colors = getComputedColors();
+            const themeName = themeNameInput.value || 'Custom Theme';
+            
+            let css = `/* ${themeName} - Generated by Rewaita Theme Builder */
+@define-color window_bg_color ${colors.window_bg_color};
+@define-color window_fg_color ${colors.window_fg_color};
+
+/* View styling */
+@define-color view_bg_color ${colors.view_bg_color};
+@define-color view_fg_color ${colors.window_fg_color};
+
+/* Header bar */
+@define-color headerbar_bg_color ${colors.headerbar_bg_color};
+@define-color headerbar_backdrop_color ${colors.headerbar_bg_color};
+@define-color headerbar_fg_color ${colors.headerbar_fg_color};
+
+/* Popovers and dialogs */
+@define-color popover_bg_color ${colors.popover_bg_color};
+@define-color popover_fg_color ${colors.popover_fg_color};
+
+@define-color dialog_bg_color ${colors.dialog_bg_color};
+@define-color dialog_fg_color ${colors.dialog_fg_color};
+
+/* Cards and sidebars */
+@define-color card_bg_color ${colors.card_bg_color};
+@define-color card_fg_color ${colors.card_fg_color};
+
+@define-color sidebar_bg_color ${colors.sidebar_bg_color};
+@define-color sidebar_fg_color ${colors.sidebar_fg_color};
+@define-color sidebar_backdrop_color ${colors.window_bg_color};
+@define-color sidebar_border_color ${colors.sidebar_border_color};
+
+@define-color secondary_sidebar_bg_color ${colors.popover_bg_color};
+@define-color secondary_sidebar_fg_color ${colors.window_fg_color};
+@define-color secondary_sidebar_backdrop_color ${colors.view_bg_color};
+@define-color secondary_sidebar_border_color ${colors.sidebar_border_color};
+
+/* Accent colors */
+@define-color blue_1 ${colors.green_1};
+@define-color green_1 ${colors.green_1};
+@define-color yellow_1 ${hslToHex(parseInt(hueSlider.value), parseInt(saturationSlider.value) * 1.2, Math.min(parseInt(lightnessSlider.value) * 3.5, 85))};
+@define-color red_1 #ff6b6b;
+@define-color purple_1 #9b88b1;
+@define-color orange_1 #ffb347;
+
+@define-color accent_bg_color ${colors.accent_bg_color};
+@define-color accent_fg_color ${colors.window_bg_color};
+
+toast {
+  background-color: @window_bg_color;
+  color: @window_fg_color;
+}
+
+toggle:checked {
+  background-color: @card_bg_color;
+  color: @window_fg_color;
+}
+
+.inline {
+	background-color: rgba(0, 0, 0, 0);
+}`;
+
+            cssOutput.textContent = css;
+        }
+
+        // Generate color palette display
+        function generateColorPalette() {
+            const colors = getComputedColors();
+            const colorNames = {
+                'window_bg_color': 'Window BG',
+                'headerbar_bg_color': 'Headerbar',
+                'view_bg_color': 'View BG',
+                'card_bg_color': 'Card BG',
+                'sidebar_bg_color': 'Sidebar',
+                'popover_bg_color': 'Popover',
+                'dialog_bg_color': 'Dialog',
+                'window_fg_color': 'Text',
+                'accent_bg_color': 'Accent'
+            };
+
+            let paletteHTML = '';
+            for (const [key, name] of Object.entries(colorNames)) {
+                if (colors[key]) {
+                    paletteHTML += `
+                        <div class="color-swatch">
+                            <div class="color-box" style="background-color: ${colors[key]};"></div>
+                            <div class="color-name">${name}</div>
+                            <div class="color-name" style="font-size: 0.7rem;">${colors[key]}</div>
+                        </div>
+                    `;
+                }
+            }
+
+            colorPalette.innerHTML = paletteHTML;
+        }
+
+        // Copy CSS to clipboard
+        function copyTheme() {
+            const cssText = cssOutput.textContent;
+            navigator.clipboard.writeText(cssText).then(() => {
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.style.background = 'var(--tertiary-accent)';
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.style.background = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy CSS:', err);
+            });
+        }
+
+        // Event listeners
+        hueSlider.addEventListener('input', updateTheme);
+        saturationSlider.addEventListener('input', updateTheme);
+        lightnessSlider.addEventListener('input', updateTheme);
+        themeNameInput.addEventListener('input', generateCSS);
+
+        // Initialize theme
+        updateTheme();
+    </script>
+</body>
+</html>
