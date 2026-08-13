@@ -4,27 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KDE Plasma Color Scheme Generator</title>
-    <!-- Bootstrap CSS -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
     <style>
         body {
             display: flex;
             flex-direction: column;
             min-height: 100vh;
         }
+
         main {
             flex: 1;
         }
+
         footer {
             position: relative;
             bottom: 0;
             width: 100%;
         }
+
         .color-row {
             display: flex;
             align-items: center;
             gap: 0.75rem;
         }
+
         .color-row input[type="color"] {
             width: 48px;
             height: 38px;
@@ -34,9 +39,11 @@
             background: var(--bs-dark);
             cursor: pointer;
         }
+
         .color-row input[type="text"] {
             font-family: monospace;
         }
+
         .swatch {
             display: inline-block;
             width: 14px;
@@ -46,119 +53,265 @@
         }
     </style>
 </head>
+
 <body class="bg-dark text-light">
-    <!-- Header -->
+
     <header class="bg-dark text-center py-3 border-bottom border-secondary">
         <h1 class="text-light">KDE Plasma Color Scheme Generator</h1>
     </header>
 
-    <!-- Main Content -->
     <main class="container py-4">
-        <p class="text-center">Pick your base colors to generate a complete KDE Plasma color scheme. Secondary colors (alternate, inactive, complementary, etc.) are derived automatically.</p>
+        <p class="text-center">
+            Pick your base colors to generate a complete KDE Plasma color scheme.
+            Secondary colors (alternate, inactive, complementary, etc.) are derived automatically.
+        </p>
 
         <div class="row justify-content-center g-4">
+
             <div class="col-lg-5">
                 <div class="card bg-dark border-secondary">
                     <div class="card-body">
+
                         <div class="mb-3">
                             <label for="themeName" class="form-label">Theme Name</label>
-                            <input type="text" id="themeName" class="form-control bg-dark text-light" value="Custom Color Scheme">
+                            <input
+                                type="text"
+                                id="themeName"
+                                class="form-control bg-dark text-light"
+                                value="Custom Color Scheme"
+                            >
                         </div>
 
                         <div class="form-check form-switch mb-4">
-                            <input class="form-check-input" type="checkbox" id="titlebarAccent" checked>
-                            <label class="form-check-label" for="titlebarAccent">Make window titlebars accent-colored</label>
+                            <!-- Changed: no "checked", so this is OFF by default -->
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="titlebarAccent"
+                            >
+
+                            <label class="form-check-label" for="titlebarAccent">
+                                Make window titlebars accent-colored
+                            </label>
+
                             <div class="form-text text-secondary small">
-                                When enabled, KDE paints titlebars with the desktop-wide <strong>Accent Color</strong> from System Settings &rarr; Colors, which follows your wallpaper by default — not the scheme accent above. Untick this to keep titlebars in your window background.
+                                When enabled, KDE paints titlebars with the desktop-wide
+                                <strong>Accent Color</strong> from System Settings →
+                                Colors, which follows your wallpaper by default — not the
+                                scheme accent above. Untick this to keep titlebars in your
+                                window background.
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="windowBg" class="form-label">
-                                <span class="swatch" id="sw-windowBg"></span> Window Background <span class="text-secondary small">(outer / titlebar)</span>
+                                <span class="swatch" id="sw-windowBg"></span>
+                                Window Background
+                                <span class="text-secondary small">(outer / titlebar)</span>
                             </label>
+
                             <div class="color-row">
                                 <input type="color" id="windowBg" value="#202326">
-                                <input type="text" id="hex-windowBg" class="form-control bg-dark text-light" value="#202326" autocomplete="off">
+                                <input
+                                    type="text"
+                                    id="hex-windowBg"
+                                    class="form-control bg-dark text-light"
+                                    value="#202326"
+                                    autocomplete="off"
+                                >
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="viewBg" class="form-label">
-                                <span class="swatch" id="sw-viewBg"></span> View Background <span class="text-secondary small">(interior / content)</span>
+                                <span class="swatch" id="sw-viewBg"></span>
+                                View Background
+                                <span class="text-secondary small">(interior / content)</span>
                             </label>
+
                             <div class="color-row">
                                 <input type="color" id="viewBg" value="#141618">
-                                <input type="text" id="hex-viewBg" class="form-control bg-dark text-light" value="#141618" autocomplete="off">
+                                <input
+                                    type="text"
+                                    id="hex-viewBg"
+                                    class="form-control bg-dark text-light"
+                                    value="#141618"
+                                    autocomplete="off"
+                                >
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="buttonBg" class="form-label">
-                                <span class="swatch" id="sw-buttonBg"></span> Button Background
+                                <span class="swatch" id="sw-buttonBg"></span>
+                                Button Background
                             </label>
+
                             <div class="color-row">
                                 <input type="color" id="buttonBg" value="#292c30">
-                                <input type="text" id="hex-buttonBg" class="form-control bg-dark text-light" value="#292c30" autocomplete="off">
+                                <input
+                                    type="text"
+                                    id="hex-buttonBg"
+                                    class="form-control bg-dark text-light"
+                                    value="#292c30"
+                                    autocomplete="off"
+                                >
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="accent" class="form-label">
-                                <span class="swatch" id="sw-accent"></span> Accent Color <span class="text-secondary small">(selection / focus)</span>
+                                <span class="swatch" id="sw-accent"></span>
+                                Accent Color
+                                <span class="text-secondary small">(selection / focus)</span>
                             </label>
+
                             <div class="color-row">
                                 <input type="color" id="accent" value="#3daee9">
-                                <input type="text" id="hex-accent" class="form-control bg-dark text-light" value="#3daee9" autocomplete="off">
+                                <input
+                                    type="text"
+                                    id="hex-accent"
+                                    class="form-control bg-dark text-light"
+                                    value="#3daee9"
+                                    autocomplete="off"
+                                >
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="fg" class="form-label">
-                                <span class="swatch" id="sw-fg"></span> Foreground / Text Color
+                                <span class="swatch" id="sw-fg"></span>
+                                Foreground / Text Color
                             </label>
+
                             <div class="color-row">
                                 <input type="color" id="fg" value="#fcfcfc">
-                                <input type="text" id="hex-fg" class="form-control bg-dark text-light" value="#fcfcfc" autocomplete="off">
+                                <input
+                                    type="text"
+                                    id="hex-fg"
+                                    class="form-control bg-dark text-light"
+                                    value="#fcfcfc"
+                                    autocomplete="off"
+                                >
                             </div>
                         </div>
 
                         <div class="d-grid gap-2">
-                            <button type="button" class="btn btn-success" onclick="downloadColors()">Download .colors</button>
-                            <button type="button" class="btn btn-outline-secondary" onclick="copyColors()">Copy to Clipboard</button>
+                            <button
+                                type="button"
+                                class="btn btn-success"
+                                onclick="downloadColors()"
+                            >
+                                Download .colors
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                onclick="copyColors()"
+                            >
+                                Copy to Clipboard
+                            </button>
                         </div>
+
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-7">
+
                 <h5 class="mb-2">Live Preview</h5>
-                <div id="preview" class="card border-0 overflow-hidden mb-4">
-                    <div id="pv-titlebar" class="d-flex align-items-center gap-2 px-3" style="height:34px;">
+
+                <div
+                    id="preview"
+                    class="card border-0 overflow-hidden mb-4"
+                >
+                    <div
+                        id="pv-titlebar"
+                        class="d-flex align-items-center gap-2 px-3"
+                        style="height:34px;"
+                    >
                         <span>●</span>
                         <span>Window Title</span>
                     </div>
+
                     <div id="pv-body" style="padding:20px;">
-                        <p id="pv-text" style="margin:0 0 12px;">Example body text inside your theme. Here is a <span id="pv-link">link</span> and a tooltip below.</p>
-                        <span id="pv-selection" style="padding:3px 8px; border-radius:4px; display:inline-block;">Selected text</span>
+                        <p id="pv-text" style="margin:0 0 12px;">
+                            Example body text inside your theme.
+                            Here is a <span id="pv-link">link</span>
+                            and a tooltip below.
+                        </p>
+
+                        <span
+                            id="pv-selection"
+                            style="
+                                padding:3px 8px;
+                                border-radius:4px;
+                                display:inline-block;
+                            "
+                        >
+                            Selected text
+                        </span>
+
                         <div style="margin-top:14px;">
-                            <button id="pv-button" style="padding:6px 16px; border-radius:6px; border:2px solid; margin-right:8px;">Accent Button</button>
-                            <span id="pv-tooltip" style="padding:6px 10px; border-radius:4px; font-size:12px; display:inline-block;">Tooltip text</span>
+
+                            <button
+                                id="pv-button"
+                                style="
+                                    padding:6px 16px;
+                                    border-radius:6px;
+                                    border:2px solid;
+                                    margin-right:8px;
+                                "
+                            >
+                                Accent Button
+                            </button>
+
+                            <span
+                                id="pv-tooltip"
+                                style="
+                                    padding:6px 10px;
+                                    border-radius:4px;
+                                    font-size:12px;
+                                    display:inline-block;
+                                "
+                            >
+                                Tooltip text
+                            </span>
+
                         </div>
                     </div>
                 </div>
 
                 <h5 class="mb-2">Generated Scheme</h5>
-                <textarea id="output" class="form-control bg-dark text-light font-monospace" rows="14" readonly aria-label="Generated color scheme"></textarea>
+
+                <textarea
+                    id="output"
+                    class="form-control bg-dark text-light font-monospace"
+                    rows="14"
+                    readonly
+                    aria-label="Generated color scheme"
+                ></textarea>
+
             </div>
         </div>
     </main>
 
-    <!-- Footer -->
     <footer class="bg-dark text-center py-3 border-top border-secondary">
         <p class="mb-0">
-            <a href="https://github.com/zachvlat/kde-color-scheme-generator/" target="_blank" class="text-light text-decoration-none">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-github" viewBox="0 0 16 16">
+            <a
+                href="https://github.com/zachvlat/theming-tools/"
+                target="_blank"
+                class="text-light text-decoration-none"
+            >
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    class="bi bi-github"
+                    viewBox="0 0 16 16"
+                >
                     <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.54 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.1 0 0 .67-.21 2.2.82a7.548 7.548 0 0 1 4.01 0c1.53-1.03 2.2-.82 2.2-.82.44 1.09.16 1.9.08 2.1.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
                 </svg>
             </a>
@@ -175,6 +328,7 @@
             positive: [39, 174, 96],
             visited: [155, 89, 182]
         };
+
         const SEMANTIC_SEL = {
             link: [253, 188, 75],
             negative: [176, 55, 69],
@@ -186,11 +340,18 @@
         function hexToRgb(hex) {
             hex = hex.replace("#", "");
             const n = parseInt(hex, 16);
-            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+
+            return [
+                (n >> 16) & 255,
+                (n >> 8) & 255,
+                n & 255
+            ];
         }
 
         function rgbToHex(rgb) {
-            return "#" + rgb.map((c) => c.toString(16).padStart(2, "0")).join("");
+            return "#" + rgb
+                .map((c) => c.toString(16).padStart(2, "0"))
+                .join("");
         }
 
         function clamp(v) {
@@ -202,22 +363,33 @@
         }
 
         function mix(c1, c2, t) {
-            return c1.map((c, i) => clamp(c + (c2[i] - c) * t));
+            return c1.map((c, i) =>
+                clamp(c + (c2[i] - c) * t)
+            );
         }
 
         function slugify(s) {
-            return s.trim().replace(/\s+/g, "").replace(/[^a-zA-Z0-9_]/g, "") || "CustomColorScheme";
+            return s
+                .trim()
+                .replace(/\s+/g, "")
+                .replace(/[^a-zA-Z0-9_]/g, "")
+                || "CustomColorScheme";
         }
 
         function groupLines(section, props) {
             return "[Colors:" + section + "]\n" +
                 Object.entries(props)
-                    .map(([k, v]) => k + "=" + (Array.isArray(v) ? v.join(",") : v))
+                    .map(([k, v]) =>
+                        k + "=" + (Array.isArray(v) ? v.join(",") : v)
+                    )
                     .join("\n");
         }
 
         function buildScheme() {
-            const name = $("themeName").value.trim() || "Custom Color Scheme";
+            const name =
+                $("themeName").value.trim() ||
+                "Custom Color Scheme";
+
             const fileName = slugify(name);
 
             const windowBg = hexToRgb($("windowBg").value);
@@ -228,8 +400,11 @@
 
             const windowAlt = shade(windowBg, 9);
             const viewAlt = shade(viewBg, 9);
+
             const buttonAlt = mix(buttonBg, accent, 0.35);
+
             const fgInactive = mix(fg, windowBg, 0.4);
+
             const activeBg = shade(windowBg, 7);
             const inactiveBg = shade(windowBg, 2);
 
@@ -249,9 +424,26 @@
             });
 
             const sections = [
-                "[ColorEffects:Disabled]\nColor=56,56,56\nColorAmount=0\nColorEffect=0\nContrastAmount=0.65\nContrastEffect=1\nIntensityAmount=0.1\nIntensityEffect=2",
 
-                "[ColorEffects:Inactive]\nChangeSelectionColor=true\nColor=112,111,110\nColorAmount=0.025\nColorEffect=2\nContrastAmount=0.1\nContrastEffect=2\nEnable=false\nIntensityAmount=0\nIntensityEffect=0",
+                "[ColorEffects:Disabled]\n" +
+                "Color=56,56,56\n" +
+                "ColorAmount=0\n" +
+                "ColorEffect=0\n" +
+                "ContrastAmount=0.65\n" +
+                "ContrastEffect=1\n" +
+                "IntensityAmount=0.1\n" +
+                "IntensityEffect=2",
+
+                "[ColorEffects:Inactive]\n" +
+                "ChangeSelectionColor=true\n" +
+                "Color=112,111,110\n" +
+                "ColorAmount=0.025\n" +
+                "ColorEffect=2\n" +
+                "ContrastAmount=0.1\n" +
+                "ContrastEffect=2\n" +
+                "Enable=false\n" +
+                "IntensityAmount=0\n" +
+                "IntensityEffect=0",
 
                 groupLines("Button", {
                     BackgroundAlternate: buttonAlt,
@@ -373,16 +565,24 @@
                     ForegroundVisited: SEMANTIC.visited
                 }),
 
-                "[General]\nColorScheme=" + fileName + "\nName=" + name + "\nTintFactor=0.15\nTitlebarIsAccentColored=" + ($("titlebarAccent").checked ? "true" : "false") + "\nshadeSortColumn=true",
+                "[General]\n" +
+                "ColorScheme=" + fileName + "\n" +
+                "Name=" + name + "\n" +
+                "TitlebarIsAccentColored=" +
+                    ($("titlebarAccent").checked ? "true" : "false") +
+                    "\n" +
+                "shadeSortColumn=true",
 
-                "[KDE]\ncontrast=4",
+                "[KDE]\n" +
+                "contrast=4",
 
-                "[WM]\nactiveBackground=" + activeBg.join(",") +
-                    "\nactiveBlend=" + fg.join(",") +
-                    "\nactiveForeground=" + fg.join(",") +
-                    "\ninactiveBackground=" + inactiveBg.join(",") +
-                    "\ninactiveBlend=" + fgInactive.join(",") +
-                    "\ninactiveForeground=" + fgInactive.join(",")
+                "[WM]\n" +
+                "activeBackground=" + activeBg.join(",") +
+                "\nactiveBlend=" + fg.join(",") +
+                "\nactiveForeground=" + fg.join(",") +
+                "\ninactiveBackground=" + inactiveBg.join(",") +
+                "\ninactiveBlend=" + fgInactive.join(",") +
+                "\ninactiveForeground=" + fgInactive.join(",")
             ];
 
             return sections.join("\n\n") + "\n";
@@ -394,20 +594,26 @@
             const buttonBg = hexToRgb($("buttonBg").value);
             const accent = hexToRgb($("accent").value);
             const fg = hexToRgb($("fg").value);
+
             const windowAlt = shade(windowBg, 9);
             const fgInactive = mix(fg, windowBg, 0.4);
 
             $("pv-titlebar").style.background = rgbToHex(windowBg);
             $("pv-titlebar").style.color = rgbToHex(fg);
+
             $("pv-body").style.background = rgbToHex(viewBg);
             $("pv-body").style.color = rgbToHex(fg);
+
             $("pv-text").style.color = rgbToHex(fg);
             $("pv-link").style.color = rgbToHex(accent);
+
             $("pv-selection").style.background = rgbToHex(accent);
             $("pv-selection").style.color = rgbToHex(fg);
+
             $("pv-button").style.background = rgbToHex(buttonBg);
             $("pv-button").style.color = rgbToHex(fg);
             $("pv-button").style.borderColor = rgbToHex(accent);
+
             $("pv-tooltip").style.background = rgbToHex(windowAlt);
             $("pv-tooltip").style.color = rgbToHex(fgInactive);
 
@@ -415,52 +621,81 @@
         }
 
         function downloadColors() {
-            const blob = new Blob([buildScheme()], { type: "text/plain" });
+            const blob = new Blob(
+                [buildScheme()],
+                { type: "text/plain" }
+            );
+
             const url = URL.createObjectURL(blob);
+
             const link = document.createElement("a");
             link.href = url;
-            link.download = slugify($("themeName").value) + ".colors";
+            link.download =
+                slugify($("themeName").value) + ".colors";
+
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+
             URL.revokeObjectURL(url);
         }
 
         function copyColors() {
             const out = $("output");
+
             out.select();
             document.execCommand("copy");
             out.setSelectionRange(0, 0);
         }
 
-        const colorIds = ["windowBg", "viewBg", "buttonBg", "accent", "fg"];
+        const colorIds = [
+            "windowBg",
+            "viewBg",
+            "buttonBg",
+            "accent",
+            "fg"
+        ];
+
         colorIds.forEach((id) => {
             const picker = $(id);
             const hex = $("hex-" + id);
+
             picker.addEventListener("input", () => {
                 hex.value = picker.value;
                 $("sw-" + id).style.background = picker.value;
                 updatePreview();
             });
+
             hex.addEventListener("input", () => {
                 const v = hex.value.trim();
+
                 if (/^#?[0-9a-fA-F]{6}$/.test(v)) {
-                    const normalized = "#" + v.replace("#", "").toLowerCase();
+                    const normalized =
+                        "#" + v.replace("#", "").toLowerCase();
+
                     picker.value = normalized;
                     hex.value = normalized;
                 }
+
                 $("sw-" + id).style.background = picker.value;
                 updatePreview();
             });
         });
 
-        $("themeName").addEventListener("input", updatePreview);
-        $("titlebarAccent").addEventListener("change", updatePreview);
+        $("themeName").addEventListener(
+            "input",
+            updatePreview
+        );
+
+        $("titlebarAccent").addEventListener(
+            "change",
+            updatePreview
+        );
 
         updatePreview();
     </script>
 
-    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
