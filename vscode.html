@@ -217,7 +217,7 @@
       <textarea id="output" readonly aria-live="polite"></textarea>
 
       <div style="margin-top:10px;">
-        <footer class="small">Exports a JSON object you can paste into `"workbench.colorCustomizations"` in your `settings.json` or save as a `.json` theme file.</footer>
+        <footer class="small">Exports a VS Code theme JSON file (`name`, `type`, `colors`, `tokenColors`). Save it as `.json` and install it, or copy its `colors` object into `"workbench.colorCustomizations"`.</footer>
       </div>
     </div>
 
@@ -291,8 +291,10 @@ function alphaHex(hex, alpha){
    ------------------------- */
 
 function generateTheme(base){
-  // We produce a mapping similar to what you used but deterministic percentages
   return {
+    name: themeNameInput.value || 'vscode-theme',
+    type: 'dark',
+    colors: {
     "editor.background": shade(base, -80),
     "editor.foreground": shade(base, 85),
     "editorCursor.foreground": base,
@@ -345,20 +347,17 @@ function generateTheme(base){
 
     // some tree / list helpers
     "tree.indentGuidesStroke": shade(base, -40),
-    "tree.tableColumnsBorder": shade(base, -60),
-
-    // semantic small tokens
-    "editorTokenColorCustomizations": {
-      "textMateRules": [
-        { "scope": ["entity.name.tag"], "settings": {"foreground": shade(base, 25)} },
-        { "scope": ["entity.other.attribute-name"], "settings": {"foreground": base} },
-        { "scope": ["string.quoted.double", "string.quoted.single"], "settings": {"foreground": shade(base, 70)} },
-        { "scope": ["keyword","storage.type"], "settings": {"foreground": shade(base, -40)} },
-        { "scope": ["variable","parameter"], "settings": {"foreground": shade(base, -10)} },
-        { "scope": ["comment"], "settings": {"foreground": shade(base, 60)} },
-        { "scope": ["constant.numeric"], "settings": {"foreground": shade(base, 30)} }
-      ]
-    }
+    "tree.tableColumnsBorder": shade(base, -60)
+    },
+    tokenColors: [
+      { "scope": ["entity.name.tag"], "settings": {"foreground": shade(base, 25)} },
+      { "scope": ["entity.other.attribute-name"], "settings": {"foreground": base} },
+      { "scope": ["string.quoted.double", "string.quoted.single"], "settings": {"foreground": shade(base, 70)} },
+      { "scope": ["keyword","storage.type"], "settings": {"foreground": shade(base, -40)} },
+      { "scope": ["variable","parameter"], "settings": {"foreground": shade(base, -10)} },
+      { "scope": ["comment"], "settings": {"foreground": shade(base, 60)} },
+      { "scope": ["constant.numeric"], "settings": {"foreground": shade(base, 30)} }
+    ]
   };
 }
 
@@ -416,43 +415,43 @@ function updateAll(){
   const base = baseInput.value;
   baseHexSpan.textContent = base;
   const theme = generateTheme(base);
-  // pretty JSON for the workbench setting object
+  const colors = theme.colors;
+  // pretty JSON for the theme file
   const json = JSON.stringify(theme, null, 2);
   output.value = json;
   liveOutput.value = json;
 
   // update preview: use a few keys
-  const bg = theme['editor.background'];
-  const fg = theme['editor.foreground'];
-  const cursor = theme['editorCursor.foreground'];
-  const gutterColor = theme['editorLineNumber.foreground'] || '#7f8a92';
+  const bg = colors['editor.background'];
+  const fg = colors['editor.foreground'];
+  const gutterColor = colors['editorLineNumber.foreground'] || '#7f8a92';
 
   editorMock.style.background = bg;
   editorMock.style.color = fg;
   gutter.style.color = gutterColor;
   // tokens colors for the preview code
-  document.querySelectorAll('.token.keyword').forEach(el => el.style.color = theme.editorTokenColorCustomizations.textMateRules[3].settings.foreground);
-  document.querySelectorAll('.token.string').forEach(el => el.style.color = theme.editorTokenColorCustomizations.textMateRules[2].settings.foreground);
-  document.querySelectorAll('.token.tag').forEach(el => el.style.color = theme.editorTokenColorCustomizations.textMateRules[0].settings.foreground);
-  document.querySelectorAll('.token.attr').forEach(el => el.style.color = theme.editorTokenColorCustomizations.textMateRules[1].settings.foreground);
-  document.querySelectorAll('.token.number').forEach(el => el.style.color = theme.editorTokenColorCustomizations.textMateRules[6].settings.foreground);
-  document.querySelectorAll('.token.var').forEach(el => el.style.color = theme.editorTokenColorCustomizations.textMateRules[4].settings.foreground);
+  document.querySelectorAll('.token.keyword').forEach(el => el.style.color = theme.tokenColors[3].settings.foreground);
+  document.querySelectorAll('.token.string').forEach(el => el.style.color = theme.tokenColors[2].settings.foreground);
+  document.querySelectorAll('.token.tag').forEach(el => el.style.color = theme.tokenColors[0].settings.foreground);
+  document.querySelectorAll('.token.attr').forEach(el => el.style.color = theme.tokenColors[1].settings.foreground);
+  document.querySelectorAll('.token.number').forEach(el => el.style.color = theme.tokenColors[6].settings.foreground);
+  document.querySelectorAll('.token.var').forEach(el => el.style.color = theme.tokenColors[4].settings.foreground);
 
   // swatches & unique count
-  const uniq = collectUniqueColors(theme);
+  const uniq = collectUniqueColors(colors);
   // order primary ones first
   const primaryOrder = [
-    theme['editor.background'],
-    theme['editor.foreground'],
-    theme['editorCursor.foreground'],
-    theme['activityBar.background'],
-    theme['tab.activeBorder'],
-    theme['button.background']
+    colors['editor.background'],
+    colors['editor.foreground'],
+    colors['editorCursor.foreground'],
+    colors['activityBar.background'],
+    colors['tab.activeBorder'],
+    colors['button.background']
   ];
   const ordered = Array.from(new Set(primaryOrder.concat(uniq))).slice(0, 18);
   renderSwatches(ordered);
   uniqueCount.textContent = uniq.length;
-  accentPreview.textContent = theme['tab.activeBorder'];
+  accentPreview.textContent = colors['tab.activeBorder'];
 
   // sync live output to be editable
   try { // nice formatting for the "workbench" object style
@@ -466,7 +465,8 @@ liveOutput.addEventListener('input', () => {
   try{
     const parsed = JSON.parse(liveOutput.value);
     output.value = JSON.stringify(parsed, null, 2);
-    const uniq = collectUniqueColors(parsed);
+    const parsedColors = parsed.colors || parsed;
+    const uniq = collectUniqueColors(parsedColors);
     renderSwatches(uniq.slice(0,18));
     uniqueCount.textContent = uniq.length;
   }catch(e){
@@ -508,6 +508,7 @@ resetBtn.addEventListener('click', () => {
 });
 
 baseInput.addEventListener('input', updateAll);
+themeNameInput.addEventListener('input', updateAll);
 
 // initial render
 updateAll();

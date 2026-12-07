@@ -354,7 +354,9 @@
       const text = textColor.value;
       const danger = dangerColor.value;
       const font = fontSelect.value;
-      const themeClass = themeNameInput.value.trim() || 'custom-theme';
+      const themeClass = themeNameInput.value.trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'custom-theme';
       document.documentElement.style.setProperty('--preview-accent', accent);
       document.documentElement.style.setProperty('--preview-bg', bg);
       document.documentElement.style.setProperty('--preview-surface', surface);

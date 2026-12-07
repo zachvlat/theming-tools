@@ -97,13 +97,18 @@
             border: 2px solid var(--border-color);
         }
 
-        input[type="text"] {
+        input[type="text"],
+        select {
             background-color: #333;
             color: var(--text-color);
             border: 1px solid var(--border-color);
             border-radius: 4px;
             padding: 8px;
             width: 80px;
+        }
+        select {
+            width: auto;
+            max-width: 200px;
         }
 
         button {
@@ -153,6 +158,91 @@
             padding: 0 10px;
             position: relative;
             border-radius: 3px;
+        }
+
+        .preview-start {
+            width: 32px;
+            height: 30px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            border: 2px solid var(--border-color, #808080);
+            border-top-color: var(--light-color, #FFFFFF);
+            border-left-color: var(--light-color, #FFFFFF);
+        }
+
+        .preview-start img {
+            width: 18px;
+            height: 18px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .examples {
+            display: grid;
+            gap: 8px;
+        }
+
+        .example {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example-preview {
+            flex: 1;
+            min-width: 0;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            padding: 0 5px;
+            border: 2px solid;
+            box-sizing: border-box;
+        }
+
+        .example-start {
+            width: 22px;
+            height: 22px;
+            margin-right: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+            border: 1px solid;
+        }
+
+        .example-start img {
+            width: 14px;
+            height: 14px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .example-task {
+            height: 20px;
+            max-width: 55%;
+            padding: 0 8px;
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            border: 1px solid;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .example-clock {
+            margin-left: auto;
+            padding: 0 5px;
+            font-size: 11px;
+        }
+
+        .example a {
+            color: #8ef8b5;
+            font-size: 12px;
+            white-space: nowrap;
         }
 
         .preview-active {
@@ -242,6 +332,18 @@
                     <input type="text" id="fontFamily" value="Segoe UI">
                 </div>
                 <div class="color-item">
+                    <label for="startIcon">Start / Menu Icon:</label>
+                    <select id="startIcon">
+                        <option value="white-win.png" selected>White</option>
+                        <option value="blue-win.png">Blue</option>
+                        <option value="green-win.png">Green</option>
+                        <option value="orange-win.png">Orange</option>
+                        <option value="pink-win.png">Pink</option>
+                        <option value="red-win.png">Red</option>
+                        <option value="yellow-win.png">Yellow</option>
+                    </select>
+                </div>
+                <div class="color-item">
                     <label for="buttonForeground">Task Text:</label>
                     <div class="color-input-wrapper">
                         <input type="color" id="buttonForeground" value="#FFFFFF">
@@ -281,6 +383,9 @@
                 <h3>Preview</h3>
                 <div class="preview">
                     <div class="preview-normal" id="previewNormal">
+                        <span class="preview-start" id="previewStart" title="Start / Menu">
+                            <img id="previewStartIcon" alt="">
+                        </span>
                         <div class="preview-active" id="previewActive">Active Task</div>
                     </div>
                 </div>
@@ -295,10 +400,56 @@
                     <button onclick="copyToClipboard()">Copy to Clipboard</button>
                 </div>
             </div>
+
+            <div class="color-group">
+                <h3>Example Themes</h3>
+                <div class="examples" id="exampleThemes"></div>
+            </div>
         </div>
     </div>
 
     <script>
+        // Icons are hosted with this site, so the preview and exported theme
+        // work without a local Resources folder.
+        const ICON_BASE = 'https://theming-tools.vercel.app/Resources/';
+
+        // shortcut: colors mirror Themes/*.xaml; update both if an example changes.
+        const EXAMPLE_THEMES = [
+            { name: 'Windows 10 Dark', file: 'Themes/Windows%2010%20Dark.xaml', icon: 'white-win.png',
+              colors: { face: '#000000', light: '#000000', border: '#000000', activeBg: '#333333', activeBorder: '#8A9DB6', text: '#FFFFFF' } },
+            { name: 'Windows 10 Dark Blue', file: 'Themes/Windows%2010%20Dark%20Blue.xaml', icon: 'blue-win.png',
+              colors: { face: '#002240', light: '#336699', border: '#003366', activeBg: '#003D66', activeBorder: '#6699CC', text: '#E6F2FF' } },
+            { name: 'Windows 10 Dark Green', file: 'Themes/Windows%2010%20Dark%20Green.xaml', icon: 'green-win.png',
+              colors: { face: '#112211', light: '#557755', border: '#224422', activeBg: '#225522', activeBorder: '#88CC88', text: '#CCFFCC' } },
+            { name: 'Windows 10 Dark Orange', file: 'Themes/Windows%2010%20Dark%20Orange.xaml', icon: 'orange-win.png',
+              colors: { face: '#331100', light: '#995522', border: '#662200', activeBg: '#663300', activeBorder: '#FF9933', text: '#FFCC99' } },
+            { name: 'Windows 10 Dark Red', file: 'Themes/Windows%2010%20Dark%20Red.xaml', icon: 'red-win.png',
+              colors: { face: '#220000', light: '#884444', border: '#440000', activeBg: '#550000', activeBorder: '#FF6666', text: '#FFCCCC' } },
+            { name: 'Windows 10 Light Pink', file: 'Themes/Windows%2010%20Light%20Pink.xaml', icon: 'pink-win.png',
+              colors: { face: '#FFEEF5', light: '#FFF5F9', border: '#FFD1E0', activeBg: '#FFD6E6', activeBorder: '#FF85B8', text: '#7A004F' } },
+            { name: 'Windows 10 Light Yellow', file: 'Themes/Windows%2010%20Light%20Yellow.xaml', icon: 'yellow-win.png',
+              colors: { face: '#FFF8D6', light: '#FFF2B3', border: '#FFD700', activeBg: '#FFE680', activeBorder: '#FFC000', text: '#4D3800' } },
+            { name: 'Cyberpunk 2077', file: 'Themes/Cyberpunk%202077.xaml', icon: 'yellow-win.png',
+              colors: { face: '#711c91', light: '#711c91', border: '#711c91', activeBg: '#ea00d9', activeBorder: '#ea00d9', text: '#ffff80' } }
+        ];
+
+        function renderExamples() {
+            const host = document.getElementById('exampleThemes');
+            host.innerHTML = EXAMPLE_THEMES.map(theme => {
+                const c = theme.colors;
+                return `<div class="example">
+                    <div class="example-preview" style="background:${c.face};border-color:${c.border};color:${c.text}">
+                        <span class="example-start" style="background:${c.face};border-color:${c.border};border-top-color:${c.light};border-left-color:${c.light}">
+                            <img src="${ICON_BASE}${theme.icon}" alt="">
+                        </span>
+                        <span class="example-task" style="background:${c.activeBg};border-color:${c.activeBorder}">Active Task</span>
+                        <span class="example-clock">12:00</span>
+                    </div>
+                    <a href="${theme.file}" download>${theme.name}</a>
+                </div>`;
+            }).join('');
+        }
+
         // Your complete style definitions
         const styleDefinitions = `
         <Style TargetType="ContentControl"
@@ -641,12 +792,11 @@
         </Setter>
     </Style>
 
-    <BitmapImage x:Key="StartIconImage"
-                 UriSource="../Resources/white-win.png" />
-
     <Style TargetType="Image"
            x:Key="StartIcon"
            BasedOn="{StaticResource StartIcon}">
+        <Setter Property="Source"
+                Value="{StaticResource StartIconImage}" />
         <Setter Property="Width"
                 Value="16" />
         <Setter Property="Height"
@@ -1066,7 +1216,12 @@
             const taskActiveColor = document.getElementById('taskActiveColor').value;
             const flashingColor = document.getElementById('flashingColor').value;
             const invertIcons = document.getElementById('invertIcons').checked;
-            const fontFamily = document.getElementById('fontFamily').value;
+            const startIcon = document.getElementById('startIcon').value;
+            const fontFamily = (document.getElementById('fontFamily').value.trim() || 'Segoe UI')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
             // Get all color values
             const colors = {
                 buttonShadow: mainColor,
@@ -1092,6 +1247,15 @@
             // Update preview - Windows 98 style taskbar with active task
             const previewNormal = document.getElementById('previewNormal');
             const previewActive = document.getElementById('previewActive');
+            const previewStart = document.getElementById('previewStart');
+
+            // Start button icon
+            previewStart.style.backgroundColor = colors.buttonFace;
+            previewStart.style.borderTopColor = colors.buttonLight;
+            previewStart.style.borderLeftColor = colors.buttonLight;
+            previewStart.style.borderRightColor = colors.buttonBorder;
+            previewStart.style.borderBottomColor = colors.buttonBorder;
+            document.getElementById('previewStartIcon').src = ICON_BASE + startIcon;
 
             // Taskbar background (Normal)
             previewNormal.style.backgroundColor = colors.buttonFace;
@@ -1123,6 +1287,7 @@
     <system:Double x:Key="TaskbarRowHeight">30</system:Double>
     <system:Double x:Key="TaskbarWidth">93</system:Double>
     <system:Boolean x:Key="InvertSystemNotifyIcons">${invertIcons}</system:Boolean>
+    <BitmapImage x:Key="StartIconImage" UriSource="${ICON_BASE}${startIcon}" />
 
     <!-- Base Colors -->
     <SolidColorBrush x:Key="ButtonShadow" Color="${colors.buttonShadow}" />
@@ -1176,13 +1341,14 @@
         function downloadTheme() {
             const themeName = prompt("Enter a name for your theme:", "MyRetroBarTheme");
             if (themeName) {
+                const safeName = themeName.replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '') || 'MyRetroBarTheme';
                 const xamlContent = document.getElementById('themeOutput').value;
                 const blob = new Blob([xamlContent], { type: 'application/xaml+xml' });
                 const url = URL.createObjectURL(blob);
 
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `${themeName}.xaml`;
+                a.download = `${safeName}.xaml`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -1224,6 +1390,8 @@
         // Initialize with default values
         window.onload = () => {
             setupColorSync();
+            renderExamples();
+            document.getElementById('startIcon').addEventListener('change', generateTheme);
             generateTheme();
             // Add change listeners to all inputs to regenerate theme
             const inputs = document.querySelectorAll('input');

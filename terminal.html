@@ -221,10 +221,12 @@
       theme["name"] = document.getElementById("themeName").value || "Custom Theme";
 
       const blob = new Blob([JSON.stringify(theme, null, 4)], { type: "application/json" });
+      const safeName = theme.name.replace(/[^\w\-]+/g, "_").replace(/^_+|_+$/g, "") || "Custom_Theme";
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `${theme.name.replace(/\s+/g, "_")}.json`;
+      link.download = `${safeName}.json`;
       link.click();
+      URL.revokeObjectURL(link.href);
     });
   </script>
 </body>
